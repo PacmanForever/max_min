@@ -40,7 +40,7 @@ jobs:
           if [ "${{ matrix.ha-version }}" == "dev" ]; then
             pip install --upgrade "homeassistant @ git+https://github.com/home-assistant/core.git@dev"
           else
-            pip install --upgrade homeassistant pytest-homeassistant-custom-component
+            pip install --upgrade homeassistant
           fi
       - name: Show installed HA version
         run: pip show homeassistant | grep Version
