@@ -25,7 +25,7 @@ jobs:
             echo "Detected HA dev Python requirement: $raw_spec -> $python_version"
             echo "python_version=$python_version" >> $GITHUB_OUTPUT
           else
-            echo "python_version=3.14" >> $GITHUB_OUTPUT
+            echo "python_version=3.13" >> $GITHUB_OUTPUT
           fi
       - uses: actions/setup-python@v5
         with:
@@ -40,7 +40,7 @@ jobs:
           if [ "${{ matrix.ha-version }}" == "dev" ]; then
             pip install --upgrade "homeassistant @ git+https://github.com/home-assistant/core.git@dev"
           else
-            pip install --upgrade homeassistant
+            pip install --upgrade homeassistant pytest-homeassistant-custom-component
           fi
       - name: Show installed HA version
         run: pip show homeassistant | grep Version
