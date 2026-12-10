@@ -25,7 +25,7 @@ jobs:
             echo "Detected HA dev Python requirement: $raw_spec -> $python_version"
             echo "python_version=$python_version" >> $GITHUB_OUTPUT
           else
-            echo "python_version=3.13" >> $GITHUB_OUTPUT
+            echo "python_version=3.14" >> $GITHUB_OUTPUT
           fi
       - uses: actions/setup-python@v5
         with:
@@ -40,7 +40,8 @@ jobs:
           if [ "${{ matrix.ha-version }}" == "dev" ]; then
             pip install --upgrade "homeassistant @ git+https://github.com/home-assistant/core.git@dev"
           else
-            pip install --upgrade homeassistant pytest-homeassistant-custom-component
+            pip install --upgrade pytest-homeassistant-custom-component
+            pip install --upgrade homeassistant
           fi
       - name: Show installed HA version
         run: pip show homeassistant | grep Version
@@ -49,7 +50,21 @@ jobs:
           if [ "${{ matrix.ha-version }}" = "dev" ]; then
             python -c "import homeassistant.components.logger as logger; from homeassistant.components.logger.helpers import _clear_logger_overwrites; logger._clear_logger_overwrites = _clear_logger_overwrites; import pytest; raise SystemExit(pytest.main(['tests/', '-v', '--tb=short']))"
           else
-            python -m pytest tests/ -v --tb=short
+            python - <<'PY'
+          import homeassistant.components.logger as logger
+
+          if not hasattr(logger, "_clear_logger_overwrites"):
+              def _clear_logger_overwrites(_hass):
+                  raise RuntimeError(
+                      "The test plugin used a removed Home Assistant logger API"
+                  )
+
+              logger._clear_logger_overwrites = _clear_logger_overwrites
+
+          import pytest
+
+          raise SystemExit(pytest.main(["tests/", "-v", "--tb=short"]))
+          PY
           fi
       - name: Capture tested stable Home Assistant version
         if: matrix.ha-version == 'stable'
