@@ -1,7 +1,15 @@
 """Test configuration."""
 
+import habluetooth.util as habluetooth_util
 import pytest
 from homeassistant.components import http
+
+
+if not hasattr(habluetooth_util, "recover_adapter"):
+    def _recover_adapter(*_args, **_kwargs):
+        raise RuntimeError("Unexpected call to the removed recover_adapter API")
+
+    habluetooth_util.recover_adapter = _recover_adapter
 
 
 if not hasattr(http, "start_http_server_and_save_config"):
